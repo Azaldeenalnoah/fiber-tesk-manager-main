@@ -1,0 +1,26 @@
+# فايبر تك — إعدادات خادم Apache
+<IfModule mod_autoindex.c>
+    Options -Indexes
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # منع الوصول المباشر لمجلدات النظام
+    RewriteRule ^(app|data)/ - [F,L]
+</IfModule>
+
+# منع تحميل قاعدة البيانات والملفات الحساسة
+<FilesMatch "\.(sqlite|sqlite3|db|log|ini|bak)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# صفحات HTML احتياطية
+<IfModule mod_mime.c>
+    AddType application/manifest+json .webmanifest
+</IfModule>

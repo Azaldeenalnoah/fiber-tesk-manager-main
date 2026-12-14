@@ -1,0 +1,71 @@
+---
+description: Project identity and isolation for fiber-tesk-manager
+alwaysApply: true
+---
+
+# Project: fiber-tesk-manager
+
+- You are working **only** on `fiber-tesk-manager` (`alnooahlive/fiber-tesk-manager`).
+- Coolify app UUID: `n7cdrlac2mcureqiihuwxp4j` (server `91.98.84.152`).
+- Staging: `https://fiber-tesk-manager.fibercont.fntvs.net` (also `https://fiber-tesk-manager.staging-new.fntvs.net`)
+- Stack: `PHP 8.3` + Apache (Dockerfile at repo root), SQLite in `/var/www/html/data`.
+- Do not modify sibling apps under `../` or other `apps/*`.
+- Secrets: `../../shared/secrets/` (hub) — never print values.
+- Ops/Coolify tooling: `../../ops/` — use for deploy/DB issues, not for casual code edits.
+- Push to `main` triggers Coolify auto-deploy. Do not change production DNS unless explicitly asked.
+- If the task is fleet-wide (all apps / Coolify host), tell the user to open the hub or `ops` workspace instead of mixing here.
+- This `apps/` folder is a Coolify app. GitHub: `alnooahlive/fiber-tesk-manager`. Staging DB lives in Coolify, not a sibling project's database.
+
+## Task model (1.5.0)
+
+- Tasks support nesting via `tasks.parent_id`, a manual `note`, and completion tracking (`completed_at` / `completed_by` / `completion_note`).
+- Project page has tree / kanban / history views. API actions: `tasks.tree`, `tasks.history`, `tasks.note`.
+- Schema upgrades run automatically in `app/bootstrap.php` (`init_schema`) on first request after deploy.
+
+## Project visibility (1.6.0)
+
+- `project_members` is the access list: non-admins see only projects they are members of. Admins always see everything.
+- Enforced server-side in `projects.list`, `projects.get` and `tasks.tree` (403 otherwise).
+- Admin UI: project page → «الظهور» button, or the project form. API: `projects.access` with `{ id, member_ids }`.
+
+## Filters and conversations (1.7.0)
+
+- `tasks.list` supports `priority`, `has_note`, `has_subtasks`, `include_done`, `parent_id=root`, `sort` and `inquiry=open`.
+- `comments.kind` is `comment`, `inquiry` or `suggestion`; suggestions have `status` `pending`/`accepted`/`rejected`.
+- API: `tasks.comment` with `{ id, body, kind, target_user_id }`, and `tasks.resolve_suggestion` with `{ id, status }`.
+- Project page: quick stat chips, advanced filter bar, tree/list/kanban/history views. Task detail: conversation composer with inquiry target and suggestion accept/reject.
+
+## API tokens and MCP (1.8.0)
+
+- `api_tokens` stores SHA-256 hashes; plaintext tokens (`ftk_...`) are shown once. Manage them in Settings → «API و MCP», or via `tokens.list` / `tokens.create` / `tokens.revoke`.
+- Bearer auth (`Authorization: Bearer ftk_...`) replaces session + CSRF for API calls; the token acts as its owner with the same permissions.
+- MCP endpoint: `/mcp.php` (Streamable HTTP, JSON-RPC 2.0: `initialize`, `ping`, `tools/list`, `tools/call`, batches) exposing 17 tools over the same API actions.
+- Key files: `app/tokens.php` (tokens + auth), `app/mcp.php` (tool catalog + dispatcher), `mcp.php` (entry point), `app/api.php` (bearer auth wiring).
+
+## Role groups (1.9.0)
+
+- Hierarchy: `owner` (المسؤول) > `admin` (مدير النظام) > `employee` (عضو فريق). Helpers live in `app/bootstrap.php` (`role_level`, `is_admin`, `is_owner`, `require_owner`).
+- `is_admin()` is true for owner and admin, so owner inherits every admin capability.
+- Only an owner can create/update/delete admin or owner accounts or change elevated roles; admins manage employees.
+- Guards: self-demotion/self-deactivation blocked, at least one active owner must remain.
+- Team page groups members by role; member form limits the role options for non-owners.
+
+## Fine-grained capabilities (1.11.0)
+
+- `CAPABILITIES` in `app/bootstrap.php`: `users.manage`, `projects.manage`, `tasks.manage`, `settings.manage`.
+- Per-user overrides live in `users.permissions` JSON: `{"grant": [...], "revoke": [...]}`. Effective caps: `user_capabilities()`; checks use `can()` / `require_cap()`.
+- Owner always has every capability and cannot be restricted. Admin/employee defaults: admin all four, employee none.
+- Area gates: users actions → `users.manage`, projects actions → `projects.manage`, task create/update/delete → `tasks.manage`, settings actions → `settings.manage`.
+- Frontend mirrors this with `canDo()` (state.user.permissions) and `CAP_META` / `CAP_DEFAULTS` in `assets/js/core.js`.
+
+## Long-lived login (1.10.0)
+
+- Login form has «إبقاء تسجيل الدخول لمدة شهرين» (checked by default). `api login` accepts `remember` (boolean, default true).
+- `remember_tokens` stores selector + SHA-256 validator hash; cookie `FT_REMEMBER` is HttpOnly/SameSite=Lax/Secure on HTTPS and lives 60 days.
+- `app/remember.php` handles issuance, auto-login in bootstrap, logout revocation and password-change revocation. Auto-login skips requests carrying an Authorization header (API/MCP).
+- Tokens survive redeploys because they live in the persistent SQLite volume.
+
+## New app in apps/
+
+- This folder is a Coolify application + GitHub repo even if it started empty.
+- Do not mix sibling apps. Secrets from `../../shared/secrets/`.

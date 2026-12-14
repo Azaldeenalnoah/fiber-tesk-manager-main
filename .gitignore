@@ -1,0 +1,8 @@
+# بيانات التشغيل (قاعدة SQLite والجلسات والسجلات)
+data/*.sqlite
+data/*.sqlite-wal
+data/*.sqlite-shm
+data/*.log
+data/sessions/
+.env
+.DS_Store
