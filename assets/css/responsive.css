@@ -81,6 +81,7 @@
 
 @media (max-width: 980px) {
     .auth {
+        height: auto;
         grid-template-columns: 1fr;
     }
 

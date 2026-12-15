@@ -1601,6 +1601,7 @@ button {
 
 .auth {
     min-height: 100dvh;
+    height: 100dvh;
     display: grid;
     grid-template-columns: 1.08fr .92fr;
 }

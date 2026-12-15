@@ -8,7 +8,7 @@ declare(strict_types=1);
 define('APP_ROOT', dirname(__DIR__));
 define('DATA_DIR', APP_ROOT . DIRECTORY_SEPARATOR . 'data');
 define('DB_PATH', DATA_DIR . DIRECTORY_SEPARATOR . 'app.sqlite');
-define('APP_VERSION', '1.11.0');
+define('APP_VERSION', '1.11.1');
 
 error_reporting(E_ALL);
 ini_set('display_errors', '0');
